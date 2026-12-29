@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Сравните самозапуск двух асинхронных двигателей после одного и двух провалов напряжения. Автономная модель с экспортом CSV и SVG."><title>Самозапуск двигателей · Парный эксперимент</title>
+<style>
+:root{--ink:#122e3a;--green:#006e66;--amber:#a84713;--dim:#47616a;--line:#d5e0df;--ice:#f1f6f5;--white:#fff}
+*{box-sizing:border-box}body{color:var(--ink);background:#f2f5f5;font:16px/1.5 "Segoe UI",Arial,sans-serif;margin:0;font-variant-numeric:tabular-nums}
+header{background:#0e303c;color:#f7fcfc;padding:29px 0 31px}.wrap,main{width:min(1050px,94%);margin:auto}main{padding:0 0 38px}
+.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:1.7px;font-weight:700;color:var(--green)}header .eyebrow{color:#98e2d8}header p{max-width:765px;color:#e0edec;margin-bottom:0}
+h1,h2,h3{line-height:1.17;margin:6px 0 13px;letter-spacing:-.02em}h1{font-size:clamp(28px,3.7vw,44px);max-width:850px}h2{font-size:24px}h3{font-size:19px}p{margin:8px 0 13px}
+section,details{background:white;border-radius:15px;border:1px solid var(--line);padding:20px 24px;margin:16px 0 0}
+summary{cursor:pointer;font-weight:650;font-size:18px}details[open] summary{margin-bottom:15px}
+label{display:block;font-size:14px;font-weight:600}output{float:right;color:var(--green)}input[type=range]{width:100%;accent-color:var(--green);cursor:pointer}select{font:inherit;padding:7px 9px;width:100%;color:var(--ink);border:1px solid #a7bfbe;border-radius:7px;background:white;margin-top:4px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.fields{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px 20px;align-items:center;margin-bottom:14px}
+.controls{background:var(--ice);border-radius:12px;padding:15px 17px}
+.bar,.legend{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}.legend{font-size:14px;margin:8px 0}.legend b:first-child{color:var(--green)}.legend b:nth-child(2){color:var(--amber)}
+button{cursor:pointer;border-radius:8px;border:1px solid #9db8b6;background:white;color:var(--green);font:600 14px/1.2 'Segoe UI',Arial,sans-serif;padding:10px 13px}button.main{background:var(--green);color:white;border-color:var(--green)}button:hover{box-shadow:0 0 0 2px #96cec6}button:disabled{opacity:.48;cursor:wait}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #cd7726;outline-offset:3px}
+small,.note,.small{font-size:14px;color:var(--dim)}.callout{background:#eaf5f2;border-left:4px solid var(--green);padding:12px 16px;margin:13px 0;border-radius:0 9px 9px 0}
+.box{border:1px solid var(--line);padding:12px 17px;border-top:4px solid var(--green);border-radius:10px}.box+.box{border-top-color:var(--amber)}.large{font-size:29px;line-height:1.5;font-weight:700}.box strong{display:block} .box span{display:block;font-size:14px}.box .status{font-size:14px;font-weight:600}
+.ok{color:var(--green)}.fail{color:#913b09}.scroll{overflow:auto}svg{display:block;width:100%;height:auto;min-width:640px}svg text{font-family:'Segoe UI',Arial,sans-serif}
+table{border-collapse:collapse;width:100%;margin-bottom:10px;text-align:right;font-size:14px}th,td{padding:9px;border-bottom:1px solid var(--line);white-space:nowrap}th{background:var(--ice);color:#234751}th:first-child,td:first-child{text-align:left}
+code{overflow-wrap:anywhere;background:#edf3f4;padding:1px 4px;border-radius:3px}a{color:#006e66}ol,ul{padding-left:21px}li{margin-bottom:7px}hr{border:0;border-top:1px solid var(--line);margin:22px 0}
+.equation{margin:11px 0;padding:12px;background:var(--ice);font:17px/1.55 Cambria,Georgia,serif;overflow-wrap:anywhere}.hint{margin:10px 0 0}footer{padding:18px 0 0;color:var(--dim);font-size:13px}
+@media(max-width:770px){.fields{grid-template-columns:1fr 1fr}.wrap,main{width:95%}section,details{padding:15px}h2{font-size:21px}.box{padding:10px}.split{gap:8px}.large{font-size:23px}.controls{padding:12px}.box span{font-size:13px}}
+@media(max-width:480px){.split{grid-template-columns:1fr}.fields{gap:12px 10px}label{font-size:13px}.bar{gap:7px}button{font-size:13px}.controls{padding:10px}}
+@media print{body{background:#fff;font-size:11pt}header{background:#fff;color:#122e3a}header p,header .eyebrow{color:#122e3a}.wrap,main{width:100%}.controls,button,.noprint{display:none}section,details{padding:8px;border:none}.box,table,svg,h2,.callout{break-inside:avoid}svg{min-width:0}a{color:inherit}.scroll{overflow:visible}td,th{font-size:9pt;white-space:normal}summary,h2,h3{break-after:avoid}}
+
+.mode{width:min(100%,570px);padding-bottom:12px}input[type=range]{margin:8px 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0}.stat{background:var(--ice);border-radius:10px;padding:11px 14px}.stat b{display:block;font-size:26px;color:var(--green)}.stat span{font-size:14px;color:var(--dim)}
+.bar a{font-size:14px}.controls p{margin-bottom:8px}
+.progress{accent-color:var(--green);width:100%;height:11px}.legend span{color:var(--dim)}
+@media(max-width:560px){.fields{grid-template-columns:repeat(2,minmax(0,1fr))}.large{font-size:21px}.stats{grid-template-columns:1fr 1fr}.stat b{font-size:22px}.bar button{font-size:13px}.mode{width:100%}svg{min-width:590px}}
+</style><style>button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #16837c;outline-offset:3px}footer{margin:1.4rem auto 2rem;color:#47616a;font-size:14px}footer a{color:#005e59}html{scrollbar-gutter:stable}</style></head>
+<body><header><div class="wrap"><div class="eyebrow">Электроэнергетика &nbsp; / &nbsp; Парный эксперимент &nbsp; / &nbsp; 3.0</div>
+<h1>Один длинный провал или два коротких?</h1>
+<p>Двигатель А остаётся в сети, а Б отключается и теряет скорость. В обоих опытах Б включается в один и тот же момент. Измените паузу и проверьте, в каком режиме оба двигателя достигают заданной скорости.</p></div></header>
+<main><noscript>Для интерактивного графика включите JavaScript. Статические результаты размещены в разделе 03.</noscript>
+<section id="first"><div class="eyebrow">01 &nbsp; / &nbsp; Интерактивный стенд</div><h2>Сравните при одинаковом времени выбега</h2>
+<div class="bar" style="margin:12px 0"><button id="short" class="main">Пауза 0,40 с</button><button id="long">Пауза 1,04 с</button><button id="extra">Добавить провал</button><button id="hiddenMotor">Скрытая инерция</button></div>
+<div class="controls">
+<label class="mode">Что сравнить<select id="mode"><option value="joined">Длинный провал и два коротких</option><option value="one">Один короткий провал и два коротких</option><option value="inertia">Две инерции при двух провалах</option></select></label>
+<div class="fields">
+<label id="timing">Начало длинного провала<select id="shift"><option value="0">0% паузы</option><option value="1">10% паузы</option><option value="2">20% паузы</option><option value="3">30% паузы</option><option value="4">40% паузы</option><option value="5">50% паузы</option><option value="6">60% паузы</option><option value="7">70% паузы</option><option value="8">80% паузы</option><option value="9">90% паузы</option><option value="10">100% паузы</option></select></label>
+<label>Пауза <output id="go"></output><input id="gap" type="range" min="40" max="1200" step="40" value="400"></label>
+<label>Проверка через <output id="eo"></output><input id="deadline" type="range" min="800" max="1600" step="100" value="1000"></label>
+<label>Длительность d, с<select id="duration"><option value="0.14">0,14</option><option value="0.18">0,18</option><option value="0.22" selected>0,22</option></select></label>
+<label>Уровень E, о.е.<select id="depth"><option value="0.3" selected>0,3</option><option value="0.4">0,4</option><option value="0.5">0,5</option></select></label>
+<label>X сети, о.е.<select id="network"><option value="0.070">0,070</option><option value="0.074" selected>0,074</option><option value="0.078">0,078</option><option value="0.082">0,082</option><option value="0.086">0,086</option></select></label>
+<label><span id="lowName">Инерция Б, с</span><select id="low"><option value="0.16">0,16</option><option value="0.24" selected>0,24</option><option value="0.32">0,32</option><option value="0.40">0,40</option><option value="0.48">0,48</option></select></label>
+<label id="other">Инерция Б во втором опыте, с<select id="high"><option value="0.16">0,16</option><option value="0.24">0,24</option><option value="0.32" selected>0,32</option><option value="0.40">0,40</option><option value="0.48">0,48</option></select></label>
+<button id="blind">Скрыть исходы</button>
+</div><p class="note" id="how"></p></div>
+<div class="callout" id="meter" aria-live="polite"></div>
+<div id="cards" class="split"></div>
+<div class="legend"><b id="legend1"></b><b id="legend2"></b><span>Вертикаль — подключение Б. Цветные полосы над графиками показывают интервалы провалов.</span></div>
+<div class="scroll" id="plot"></div><p class="small" id="caption"></p>
+<div class="scroll" id="numbers"></div>
+<p class="note">Проверка в выбранный момент — оба вала достигли хотя бы 94% синхронной скорости. Оранжевая отметка означает только невыполнение условия в этот момент. Синхронная скорость — скорость вращения магнитного поля. Напряжение и ток выражены в относительных единицах (о.е.).</p>
+<div class="bar"><button id="csvpair">Траектории двух опытов · CSV</button><button id="svgfile">График · SVG</button><button id="print">Печать / PDF</button></div>
+</section>
+<section><div class="eyebrow">02 &nbsp; / &nbsp; Объяснение</div><h2>Почему медленный двигатель может оказаться впереди</h2>
+<p>В примере «Скрытая инерция» менее инерционный привод Б сохраняет к включению лишь <b>21,1%</b> синхронной скорости, более инерционный — <b>34,6%</b>. Пока Б отключён, разница скоростей не отражается на напряжении шин и токе источника. После включения более инерционный двигатель медленнее набирает скорость. Через секунду Б достигает соответственно <b>97,4%</b> и <b>78,1%</b>. Установите время проверки 1,6 с и сравните результаты.</p>
+<p>В этом примере на каждом из двух графиков электрических величин до включения Б одна линия накладывается на другую. А видит одну и ту же сеть. Скорость Б в это время меняется за счёт нагрузки на его валу. Если известна инерция и верна модель нагрузки, скорость можно рассчитать. Если инерция неизвестна, даже полная запись напряжения и тока с начала этих опытов не всегда даёт ответ.</p>
+<h3>Отдельный вопрос — что изменит пауза между провалами?</h3>
+<p>Здесь два провала, X = 0,078, E при провале равно 0,4, d = 0,18 с, H привода Б остаётся равной 0,32 с. Показаны результаты при проверке через секунду. Они не зависят от положения ползунков выше.</p>
+<div class="scroll"><table><thead><tr><th>Пауза</th><th>U до включения</th><th>А до</th><th>Б до</th><th>А через 1 с</th><th>Б через 1 с</th><th>Оба ≥ 94%</th></tr></thead><tbody id="gaps"></tbody></table></div>
+<p>За короткую паузу А не успевает разогнаться. За длинную паузу отключённый Б теряет больше оборотов. Поэтому увеличение паузы в этом примере сначала помогает выполнить критерий, а затем мешает. При смене паузы меняются и время выбега Б, и степень восстановления А.</p></section><section><div class="eyebrow">03 &nbsp; / &nbsp; Воспроизведение</div><h2>Три режима для 6 750 наборов условий</h2>
+<p>Сравниваем один провал длиной d, один непрерывный провал длиной 2d и два провала по d. Длинный провал здесь начинается при t = 0. Время подключения Б во всех трёх случаях равно 2d + пауза + 0,08 с. Критерий выполнен, когда через заданное время обе скорости не ниже 94% синхронной.</p>
+<div class="stats"><div class="stat"><b>4 041</b><span>Один короткий · прошли</span></div><div class="stat"><b>3 123</b><span>Один длинный · прошли</span></div><div class="stat"><b>3 443</b><span>Два коротких · прошли</span></div></div>
+<p>Это итоги для 1 с и шага 1 мс. По сравнению с одним длинным провалом разделение на два меняет ответ в 608 случаях из 6 750. Из них 464 прибавляются к прошедшим проверку, 144 выбывают. По сравнению с одним коротким выбывают 598 и не добавляется ни одного.</p>
+<p class="note">В этой серии длинный провал всегда начинается при отключении Б. Выбор на первом экране не меняет эту серию. Ниже задайте отдельное время проверки и размер шага. Экспорт содержит один ряд на набор параметров.</p>
+<div class="bar"><label>Время, с<select id="horizon"><option value="0.8">0,8</option><option value="1.0" selected>1,0</option><option value="1.2">1,2</option><option value="1.6">1,6</option></select></label><label>Шаг, мс<select id="delta"><option value="2.0">2,0</option><option value="1.0" selected>1,0</option><option value="0.5">0,5</option></select></label>
+<button id="rerun" class="main">Повторить 20 250 опытов</button><button id="export" disabled>Три режима · CSV</button><button id="source">Код расчёта · JS</button></div>
+<progress class="progress" id="prog" max="10" value="0"></progress>
+<div id="stat" role="status" class="callout">Расчёт выполняется на этом устройстве. Интернет не требуется.</div><div class="scroll" id="out"></div>
+<details><summary>Что можно узнать из электрических измерений?</summary>
+<p>Сгруппируем опыты по пять. Внутри каждой группы меняется только постоянная инерции Б. Если Б отключён, его механика не влияет на ток сети в этой модели. Измерения с начала опыта до подключения совпадают. При k положительных исходах из пяти любой один общий ответ для этой группы даст не менее min(k, 5 − k) ошибок.</p>
+<p>В режиме двух провалов при 1 с в 840 группах из 1 350 есть оба исхода. Нижняя граница — 1 277 ошибок из 6 750 при равном весе всех случаев и обязательном выборе «да» или «нет». На реальную частоту отказов это число не указывает.</p>
+<p>Если добавить датчик вала Б до подключения, два истинных значения скорости могут дать одинаковое показание при разнице до двух погрешностей. На пяти значениях инерции с ошибкой ±2 процентных пункта оставалось 0 неоднозначных групп. После добавления четырёх промежуточных значений в отдельном расчёте на Python их оказалось 724. Сетку параметров важно проверять отдельно.</p>
+<p id="instrument"></p></details></section><details><summary>04 &nbsp; / &nbsp; Физика и уравнения для самостоятельной проверки</summary>
+<h3>Два двигателя и общий источник</h3>
+<p>Асинхронный двигатель вращается благодаря взаимодействию магнитного поля статора с наведёнными в роторе токами. Скольжение равно разности скоростей вращения поля и ротора, делённой на скорость поля. В нормировке, где синхронная скорость равна 1, скольжение s = 1 − w. Ток и электромагнитный момент зависят от напряжения на самом двигателе и от s.</p>
+<p>Источник E соединён с общей точкой подключения через Z = X/4 + jX. Здесь j² = −1. Двигатели представлены симметричными однофазными схемами замещения в относительных единицах с общей базой. Намагничивающая ветвь включена параллельно ветви ротора. Механическая нагрузка А создаёт постоянный момент. У Б момент нагрузки пропорционален квадрату скорости, как в простой модели вентилятора.</p>
+<div class="equation">Yᵣ = s / (R₂ + j s X₂) &nbsp; · &nbsp; Yₚ = Yᵣ + 1 / (j Xₘ)<br>
+D = 1 + (R₁ + j X₁) Yₚ &nbsp; · &nbsp; Y = Yₚ / D<br>
+U = E / (1 + Z ΣY) &nbsp; · &nbsp; I = U ΣY<br>
+Tₑ = |U / D|² Re(Yᵣ) &nbsp; · &nbsp; 2H dw/dt = Tₑ − Tₗ</div>
+<p>В сумме участвуют только подключённые двигатели. На графиках показаны модули U и I. При фиксированном скольжении момент пропорционален квадрату напряжения. В расчёте скорость меняется, поэтому меняется и коэффициент пропорциональности.</p>
+<h3>Выбег отключённого Б</h3>
+<p>После отключения электромагнитный момент Б в модели равен нулю. Разделяя переменные в 2H dw/dt = −0,85 w², получаем проверку без численного интегратора.</p>
+<div class="equation">w(t) = w₀ / [1 + 0,85 w₀ t / (2H)]</div>
+<p>В примере «Скрытая инерция» при паузе 0,96 с двигатель Б отключён 1,40 с. Подставьте w₀ = 0,97355666 и H = 0,16 с либо 0,32 с. Рассчитайте скорости Б перед включением и сравните их с графиком.</p>
+<h3>Параметры и проверки</h3>
+<ul><li>Оба двигателя имеют R₁ = 0,025, R₂ = 0,022, X₁ = X₂ = 0,09 и Xₘ = 3. Hₐ = 0,45 с. Моменты нагрузки равны 0,76 для А и 0,85 w² для Б. Перед опытом двигатели в установившемся режиме при E = 1.</li>
+<li>В примере «Скрытая инерция» X = 0,078. Каждый провал длится 0,18 с и снижает E до 0,40. Фактическое напряжение на шинах отличается от E. До первого события оно около 0,886. Это условная нагруженная сеть.</li>
+<li>Сетка из 5 значений X (0,070–0,086 с шагом 0,004), 3 длительностей (0,14, 0,18, 0,22 с), 3 уровней E (0,3, 0,4, 0,5), 30 пауз (0,04–1,20 с с шагом 0,04) и 5 значений H для Б (0,16–0,48 с с шагом 0,08). Внутри одного опыта два провала одинаковые.</li>
+<li>Явный метод средней точки, шаг 1 мс. Переходы попадают на границы шагов. Отрицательная скорость ограничена нулём. При шаге 2 и 0,5 мс ни один из 20 250 ответов для проверки через 1 с не изменился относительно шага 1 мс. Максимальное отклонение конечной скорости между 1 и 0,5 мс меньше 0,000013.</li>
+<li>Для девяти сочетаний паузы 0,04, 0,40 и 0,96 с и H = 0,16, 0,32 и 0,48 с во всех трёх режимах выполнен второй расчёт с комплексными сопротивлениями, аналитическим выбегом Б и методом Рунге — Кутты четвёртого порядка. Расхождение конечных скоростей менее 0,000004. Оба расчёта опираются на одну физическую модель.</li></ul>
+<p>Кнопка «Код расчёта» сохраняет основной алгоритм и проверку с независимой реализацией уравнений. Для повторения вне браузера запустите <code>node study.js run</code> в среде Node.js. Дополнительных пакетов не требуется.</p>
+</details>
+<details><summary>05 &nbsp; / &nbsp; Где заканчиваются выводы и начинается новая работа</summary>
+<p>Двух разных исходов при одинаковых входных данных достаточно для опровержения утверждения «из этих данных всегда можно безошибочно предсказать исход». Сравниваются два возможных значения параметра механизма. Физически один и тот же неизменный двигатель при двух идентичных опытах здесь ведёт себя одинаково.</p>
+<p>Эффект повторного провала зависит от способа сравнения. Разделение одного длинного провала сохраняет длительность пониженного напряжения источника, но меняет длительность непрерывного восстановления А до включения Б. Удаление второго провала уменьшает общее время пониженного напряжения. Отдельные опыты рассчитаны при одинаковом времени выбега Б.</p>
+<p>Модель квазистационарная по электрической части. Не моделируются остаточный поток, фазовый угол повторного включения, броски тока первых периодов, нагрев, несимметрия, преобразователи, защита, механические блокировки и технологические условия. Критерий 94% в одну выбранную секунду условный. Значения придуманы для эксперимента. Нет измерений с НПЗ или АЭС. Модель не задаёт уставки и не управляет оборудованием.</p>
+<h3>Источники для изучения</h3>
+<ul>
+<li><a href="https://kmg.kz/ru/press-center/press-releases/985/">«КазМунайГаз», 28 июля 2022 года</a> и <a href="https://www.anpz.kz/upload/iblock/34f/ldhfjktez30pu9cttllg7mcu6kxr4hcf/N15.pdf#page=2">издание АНПЗ от 9 августа 2024 года, стр. 2</a>. Местная мотивация. Эти источники не объясняют остановку конкретным механизмом модели.</li>
+<li><a href="https://live.ocw.mit.edu/courses/6-685-electric-machines-fall-2013/0de9b020130c619030b631311d920070_MIT6_685F13_chapter8.pdf">MIT 6.685, Kirtley, глава 8</a>. Схема замещения, мощность в зазоре и момент.</li>
+<li><a href="https://pure.tue.nl/ws/files/1517339/Metis122977.pdf">M. Bollen, The Influence of Motor Reacceleration on Voltage Sags</a>. Влияние повторного разгона на ток и напряжение.</li>
+<li><a href="https://www.mdpi.com/1996-1073/18/21/5682">Modeling of Induction Motor Response to Voltage Sags with Re-Acceleration Analysis, 2025</a>. Инерция, остаточная скорость и разгон.</li>
+</ul></details>
+<footer>Открытый учебный пример · Код, графики, первичные вычисления и текст подготовлены с помощью ИИ. Научный приоритет и промышленная применимость не установлены.</footer>
+</main><footer class="wrap">Учебная модель · Синтетические данные · Код и расчёты созданы с помощью ИИ. Для выбора уставок не предназначена.</footer>
+<script id="engine">
+
+// Скорости выражены в долях синхронной скорости. Исходные данные условные.
+const M={r1:0.025,x1:0.09,r2:0.022,x2:0.09,xm:3};
+function motor(w){
+ const {r1,x1,r2,x2,xm}=M, s=1-w;
+ // Yp = 1/(j Xm) + s/(R2 + j s X2) = gp - j bp
+ const den=r2*r2+s*s*x2*x2;
+ const gp=s*r2/den,bp=1/xm+s*s*x2/den;
+ const re=1+r1*gp+x1*bp,im=x1*gp-r1*bp, norm=re*re+im*im;
+ return {g:(gp*re-bp*im)/norm,b:(bp*re+gp*im)/norm,k:gp/norm};
+}
+function at(a,b,E,on,p){
+ const A=motor(a),B=on?motor(b):{g:0,b:0,k:0};
+ const g=A.g+B.g,h=A.b+B.b,x=p.x,r=x/4;
+ const v2=E*E/((1+r*g+x*h)**2+(x*g-r*h)**2);
+ return {da:(v2*A.k-p.la)/(2*p.ha),db:(v2*B.k-p.lb*b*b)/(2*p.hb),v:Math.sqrt(v2),i:Math.sqrt((g*g+h*h)*v2)};
+}
+function equilibrium(p){
+ p={...p,ha:1,hb:1}; // В установившемся режиме инерция не входит в баланс моментов.
+ let a=.975,b=.975;
+ for(let n=0;n<200;n++){
+  let {da,db}=at(a,b,1,true,p);
+  if(Math.max(Math.abs(da),Math.abs(db))<1e-11)return {a,b};
+  a+=.012*p.ha*da; b+=.012*p.hb*db;
+ }
+ throw Error("No equilibrium");
+}
+const defaults={x:.078,ha:.45,hb:.32,la:.76,lb:.85,depth:.4,width:.18,gap:.4,wait:.08,end:1};
+function simulate(p,dt=.001,record=false){
+ let {a,b}=equilibrium(p);
+ const init=at(a,b,1,true,p);
+ let t=0,trace=[],a0=a,b0=b,loV=1,hiI=0;
+ function log(E,on,stage){
+  const z=at(a,b,E,on,p);
+  trace.push({t,a,b,v:z.v,i:z.i,E,on,stage});
+ }
+ function part(length,E,on,stage){
+  const steps=Math.round(length/dt);
+  if(Math.abs(steps*dt-length)>1e-8)throw Error("unaligned "+length);
+  if(record)log(E,on,stage);
+  for(let n=0;n<steps;n++){
+   const d=at(a,b,E,on,p),m=at(a+dt*d.da/2,b+dt*d.db/2,E,on,p);
+   a=Math.max(0,a+dt*m.da);b=Math.max(0,b+dt*m.db);
+   t+=dt;
+   if(record)log(E,on,stage);
+   if(stage===5){loV=Math.min(loV,d.v);hiI=Math.max(hiI,d.i);}
+  }
+ }
+ if(record){t=-.1;log(1,true,0);t=0;log(1,true,0)}
+ const offset=p.merge?(p.offset||0):0;
+ // Сдвиг начала занимает часть паузы. Чтобы Б включился в тот же момент, сокращаем ожидание после провала.
+ if(offset)part(offset,1,false,6);
+ part(p.width,p.depth,false,1);
+ if(!p.merge)part(p.gap,1,false,2);
+ const before=a;
+ part(p.width,p.omitSecond?1:p.depth,false,3);
+ const a2=a,back=at(a,b,1,false,p);
+ part(p.wait+(p.merge?p.gap-offset:0),1,false,4);
+ const pre=at(a,b,1,false,p),ar=a,br=b,re=at(a,b,1,true,p),tr=t;
+ part(p.end,1,true,5);
+ const final=at(a,b,1,true,p);
+ let ok=Math.min(a,b)>=.94;
+ return {a0,b0,v0:init.v,before,a2,backV:back.v,ar,br,v:pre.v,i:pre.i,rv:re.v,ri:re.i,loV,hiI,a,b,vf:final.v,ok,tr,trace};
+}
+const inertia=[.16,.24,.32,.40,.48];
+const gridX=[.070,.074,.078,.082,.086], widths=[.14,.18,.22], source=[.3,.4,.5], gaps=Array.from({length:30},(_,i)=>(i+1)/25);
+function subset(x,dt=.001,end=1,omitSecond=false){
+ const rows=[];
+ for(const width of widths)for(const depth of source)for(const gap of gaps){
+  const group=rows.length/5;
+  for(const hb of inertia){
+   const p={...defaults,x,width,depth,gap,hb,end,omitSecond},z=simulate(p,dt);
+   rows.push({x,width,depth,gap,hb,v:z.v,i:z.i,ar:z.ar,br:z.br,a:z.a,b:z.b,ok:+z.ok});
+  }
+ }
+ return rows;
+}
+function count(rows,t=.94){
+ let groups=rows.length/5,errors=0,conflicts=0,yes=0,spread=0,dist=[0,0,0,0,0,0],minw=1;
+ for(let j=0;j<rows.length;j+=5){
+  let k=0;
+  for(let h=0;h<5;h++){
+   const q=rows[j+h];
+   k+=+(Math.min(q.a,q.b)>=t);
+   minw=Math.min(minw,q.ar,q.br,q.a,q.b);
+   spread=Math.max(spread,Math.abs(q.v-rows[j].v),Math.abs(q.i-rows[j].i));
+  }
+  dist[k]++;yes+=k;
+  if(k>0&&k<5)conflicts++;
+  errors+=Math.min(k,5-k);
+ }
+ return {groups,conflicts,errors,yes,spread,dist,minw};
+}
+function coast(z,p){return z.b0/(1+z.b0*p.lb*(2*p.width+p.gap+p.wait)/(2*p.hb))}
+function runAll(dt=.001,end=1){return gridX.flatMap(x=>subset(x,dt,end));}
+function ambiguous(rows,err=0,t=.94){
+ let n=0,sep=1;
+ for(let j=0;j<rows.length;j+=5){
+  let d=1;
+  for(let a=j;a<j+5;a++)for(let b=a+1;b<j+5;b++){
+   const A=rows[a],B=rows[b];
+   if((Math.min(A.a,A.b)>=t)!==(Math.min(B.a,B.b)>=t))d=Math.min(d,Math.abs(A.br-B.br));
+  }
+  if(d<=2*err)n++;
+  sep=Math.min(sep,d);
+ }
+ return {n,sep};
+}
+// Для проверки интегрирования используем точную формулу скорости Б на выбеге.
+function reference(p,dt=.0005){
+ const mag=([a,b])=>a*a+b*b, inv=([a,b])=>[a/(a*a+b*b),-b/(a*a+b*b)],add=([a,b],[c,d])=>[a+c,b+d],mul=([a,b],[c,d])=>[a*c-b*d,b*c+a*d];
+ function circuit(w){
+  const rotor=[M.r2/(1-w),M.x2],z=inv(add(inv(rotor),inv([0,M.xm]))),y=inv(add([M.r1,M.x1],z));
+  return {y,T:mag(mul(mul(y,z),inv(rotor)))*rotor[0]};
+ }
+ function f([a,b],E,on){
+   const A=circuit(a),B=circuit(b),y=on?add(A.y,B.y):A.y;
+   const U2=E*E/mag(add([1,0],mul([p.x/4,p.x],y)));
+   return [(A.T*U2-p.la)/(2*p.ha),((on?B.T*U2:0)-p.lb*b*b)/(2*p.hb)];
+ }
+ let u=[.975,.975];
+ for(let n=0;n<100;n++){let y=f(u,1,true);u=add(u,[.018*p.ha*y[0],.018*p.hb*y[1]]);}
+ const b0=u[1];
+ const offset=p.merge?(p.offset||0):0;
+ for(const [len,E,on] of [[offset,1,false],[p.width,p.depth,false],[p.merge?0:p.gap,1,false],[p.width,p.omitSecond?1:p.depth,false],[p.wait+(p.merge?p.gap-offset:0),1,false],[p.end,1,true]]){
+  if(on)u[1]=b0/(1+b0*p.lb*(p.gap+2*p.width+p.wait)/(2*p.hb));
+  for(let n=0;n<Math.round(len/dt);n++){
+   const sample=(offset)=>f(add(u,offset),E,on);
+   const k1=f(u,E,on),k2=sample(k1.map(x=>x*dt/2)),k3=sample(k2.map(x=>x*dt/2)),k4=sample(k3.map(x=>x*dt));
+   u=u.map((w,i)=>Math.max(0,w+dt*(k1[i]+2*k2[i]+2*k3[i]+k4[i])/6));
+  }
+ }
+ return u;
+}
+
+// Критерий относится к скоростям в момент проверки. По нему нельзя судить о безопасности пуска.
+const schema="X_pu,duration_s,source_dip_pu,gap_s,H_B_s,B_off_s,A_pre_one,A_pre_two,B_pre,U_pre_one,U_pre_two,I_pre_one,I_pre_two,A_end_one,B_end_one,A_end_two,B_end_two,pass_one,pass_two,time_s,step_s,cutoff".split(",");
+function pairedSubset(x,dt=.001,end=1,hs=inertia,cut=.94){
+ let one=[],two=[],csv=[];
+ for(const width of widths)for(const depth of source)for(const gap of gaps)for(const hb of hs){
+  const p={...defaults,x,width,depth,gap,hb,end},t=simulate(p,dt),o=simulate({...p,omitSecond:true},dt);
+  if(t.tr!==o.tr||t.br!==o.br||Math.abs(coast(t,p)-t.br)>2e-5)throw Error('Coast invariant');
+  const label=z=> +(Math.min(z.a,z.b)>=cut);
+  for(const z of [t,o]) if(!Number.isFinite(z.a+z.b+z.ar+z.br+z.v+z.i)||Math.max(z.a,z.b)>1.000001)throw Error("Invalid trajectory");
+  one.push(o);two.push(t);
+  csv.push([x,width,depth,gap,hb,2*width+gap+p.wait,o.ar,t.ar,t.br,o.v,t.v,o.i,t.i,o.a,o.b,t.a,t.b,label(o),label(t),end,dt,cut]);
+ }
+ return {one,two,csv};
+}
+function collect(parts){return {one:parts.flatMap(z=>z.one),two:parts.flatMap(z=>z.two),csv:parts.flatMap(z=>z.csv)}}
+function sweep(dt=.001,end=1,hs=inertia){return collect(gridX.map(x=>pairedSubset(x,dt,end,hs)))}
+function summarize(z,cut=.94,groupSize=5){
+ const {one,two}=z,n=one.length;
+ const good=v=>+(Math.min(v.a,v.b)>=cut);
+ const tab=[0,0,0,0],mixed=[0,0,0,0],err=[0,0],amb=[0,0],success=[0,0];
+ let deltaA=0,deltaB=0,invariant=0,lowestA=1,sep=2,sensors=[0,0],minDiff=Infinity,nworse=0;
+ for(let j=0;j<n;j+=groupSize){
+  let k=0,l=0,minSep=2;
+  for(let q=j;q<j+groupSize;q++){
+   const u=one[q],v=two[q],a=good(u),b=good(v);
+   k+=a;l+=b;tab[2*a+b]++;deltaA+=u.a-v.a;deltaB+=u.b-v.b;
+   if(u.b<v.b-1e-9)nworse++;
+   lowestA=Math.min(lowestA,u.a,v.a);
+   minDiff=Math.min(minDiff,Math.abs(Math.min(u.a,u.b)-cut),Math.abs(Math.min(v.a,v.b)-cut));
+   invariant=Math.max(invariant,Math.abs(u.v-one[j].v),Math.abs(u.i-one[j].i),Math.abs(v.v-two[j].v),Math.abs(v.i-two[j].i));
+   for(let i=j;i<q;i++)if(good(two[i])!==b)minSep=Math.min(minSep,Math.abs(two[i].br-v.br));
+  }
+  // При погрешности до 0,02 показания могут совпасть, если разность скоростей не превышает 0,04.
+  sep=Math.min(sep,minSep);sensors[0]+=+(minSep<=.04);sensors[1]+=+(minSep<=.06);
+  const aa=+(k>0&&k<groupSize),bb=+(l>0&&l<groupSize);
+  amb[0]+=aa;amb[1]+=bb;mixed[2*aa+bb]++;
+  err[0]+=Math.min(k,groupSize-k);err[1]+=Math.min(l,groupSize-l);success[0]+=k;success[1]+=l;
+ }
+ return {n,cut,success,tab,amb,err,mixed,invariant,sensors,sep,minDiff,meanLossA:deltaA/n,meanLossB:deltaB/n,lowestA,nworse};
+}
+function toCSV(z){return [schema.join(","),...z.csv.map(r=>r.map(x=>Number(x.toPrecision(13))).join(","))].join("\n")+"\n"}
+function joined(z,dt=.001,end=1){
+ const combined=[],out=[];let i=0;
+ for(const x of gridX)for(const width of widths)for(const depth of source)for(const gap of gaps)for(const hb of inertia){
+  const p={...defaults,x,width,depth,gap,hb,end,merge:true},q=simulate(p,dt);
+  const row=z.csv[i++];
+  if(Math.abs(row[8]-q.br)>1e-12||Math.abs(row[5]-q.tr)>1e-9)throw Error("Different off-time");
+  combined.push(q);out.push([x,width,depth,gap,hb,q.ar,q.br,q.v,q.i,q.a,q.b,+q.ok]);
+ }
+ return {combined,out,stat:summarize({one:combined,two:z.two})};
+}
+function mergeCSV(out){return ["X_pu,duration_s,source_dip_pu,gap_s,H_B_s,A_pre_joined,B_pre,U_pre_joined,I_pre_joined,A_end_joined,B_end_joined,pass_joined",...out.map(r=>r.map(x=>Number(x.toPrecision(13))).join(","))].join("\n")+"\n"}
+</script>
+<script type="text/plain" id="check">
+const fs=require("node:fs"),assert=require("node:assert/strict"),path=require("node:path");
+const out=process.argv[2]||"results";fs.mkdirSync(out,{recursive:true});
+const write=(name,value)=>fs.writeFileSync(path.join(out,name),value);
+let details={times:{},thresholds:{},numerics:{},byH:[],byX:[],byGap:[]};
+function checks(z,cut=.94,groupSize=5){const s=summarize(z,cut,groupSize);assert.equal(s.invariant,0);assert.equal(s.tab.reduce((a,b)=>a+b),s.n);return s}
+const z=sweep();
+write("paired.csv",toCSV(z));
+const merged=joined(z);details.merged=merged.stat;console.log("Equal dose",merged.stat);
+write("joined.csv",mergeCSV(merged.out));
+const m=checks(z);details.times["1"]=m;
+console.log("main",JSON.stringify(m));
+assert.equal(m.n,6750);assert.equal(m.amb[1],840);assert.equal(m.err[1],1277);
+const cats=(k,arr)=>arr.map(c=>{let hist=[0,0,0,0];for(const r of z.csv)if(r[k]===c)hist[2*r[17]+r[18]]++;return [c,...hist]});
+details.byH=cats(4,inertia);details.byX=cats(0,gridX);details.byGap=cats(3,gaps);
+for(const cut of [.90,.92,.94,.96])details.thresholds[cut]=checks(z,cut);
+for(const end of [.8,1.2,1.6]){
+ const trial=sweep(.001,end);
+ let s=checks(trial);details.times[end]=s;console.log(end,s.tab,s.amb,s.err,s.success);
+}
+for(const dt of [.002,.0005]){
+ const trial=sweep(dt);let max=0,changed=0;
+ const j=joined(trial,dt);let maxThird=0,changedThird=0;
+ for(let i=0;i<m.n;i++){
+  const a=merged.combined[i],b=j.combined[i];maxThird=Math.max(maxThird,Math.abs(a.a-b.a),Math.abs(a.b-b.b));changedThird+=+(a.ok!==b.ok);
+ }
+ for(const key of ["one","two"])for(let i=0;i<m.n;i++){
+  const a=z[key][i],b=trial[key][i];
+  max=Math.max(max,Math.abs(a.a-b.a),Math.abs(a.b-b.b));changed+=+(a.ok!==b.ok);
+ }
+ details.numerics[dt]={max,changed,maxThird,changedThird,summary:checks(trial)};console.log("steps",dt,max,changed);
+}
+let rk=0;
+for(const gap of [.04,.4,.96])for(const hb of [.16,.32,.48])for(const mode of [0,1,2]){
+ const p={...defaults,gap,hb,omitSecond:mode===0,merge:mode===2},a=simulate(p),b=reference(p);
+ rk=Math.max(rk,Math.abs(a.a-b[0]),Math.abs(a.b-b[1]));
+}
+details.rk27=rk;
+console.log("RK4",rk);
+write("summary.json",JSON.stringify(details,null,2)+"\n");
+console.log('Verified. Results in',out);
+</script>
+<script>
+const el=id=>document.getElementById(id),fmt=(x,d=2)=>x.toFixed(d).replace(".",","), pct=x=>fmt(100*x,1)+"%";
+const get=id=>Number(el(id).value);
+let blind=false,pair=[],last="",batch="",picture="";
+const colors=["#006e66","#ae4919"];
+function chart(pair,hiding){
+ const cut=pair[0].z.tr,end=cut+pair[0].p.end,W=940,left=52,right=919;
+ const X=t=>left+(t+.10)/(end+.10)*(right-left),fixed=x=>x.toFixed(2);
+ const group=hiding?[["v","Напряжение на шинах · о.е.",1],["i","Ток источника · о.е.",6]]:[["v","Напряжение на шинах · о.е.",1],["i","Ток источника · о.е.",6],["b","Скорость привода Б · доля синхронной",1],["a","Скорость привода А · доля синхронной",1]];
+ const height=group.length*158+65;
+ let svg='<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Два опыта во времени, полосы над графиками отмечают провалы источника" viewBox="0 0 940 '+height+'" font-family="Segoe UI,Arial,sans-serif" font-size="14" fill="#34535d"><rect width="940" height="'+height+'" fill="#fff"/>';
+ for(let j=0;j<group.length;j++){
+  let [id,name,max]=group[j];
+  if(id==="i")for(const a of pair)for(const t of a.z.trace)max=Math.max(max,Math.ceil(t.i));
+  const top=36+j*158,base=top+108,Y=v=>base-v*108/max;
+  svg+='<text x="'+left+'" y="'+(top-15)+'" fill="#112e39" font-weight="600" font-size="16">'+name+'</text>';
+  if(j===0)svg+='<text x="'+right+'" y="22" text-anchor="end">Подключение Б · '+fmt(cut)+' с</text>';
+  for(let h=0;h<2;h++){
+   const p=pair[h].p,events=p.merge?[[p.offset||0,2*p.width]]:p.omitSecond?[[0,p.width]]:[[0,p.width],[p.width+p.gap,p.width]];
+   for(const [off,len] of events)svg+='<rect x="'+X(off)+'" y="'+(top-9+4*h)+'" width="'+(X(off+len)-X(off))+'" height="3.5" fill="'+colors[h]+'"/>';
+  }
+  for(const level of [0,max/2,max]){
+   const y=Y(level);
+   svg+='<line x1="'+left+'" x2="'+right+'" y1="'+y+'" y2="'+y+'" stroke="#d1dcdf"/><text x="42" y="'+(y+5)+'" text-anchor="end">'+String(level).replace(".",",")+'</text>';
+  }
+  if(j>=2)svg+='<line x1="'+X(cut)+'" x2="'+right+'" y1="'+Y(.94)+'" y2="'+Y(.94)+'" stroke="#697e88" stroke-dasharray="3 5"/>';
+  svg+='<line x1="'+X(cut)+'" x2="'+X(cut)+'" y1="'+top+'" y2="'+base+'" stroke="#344958" stroke-width="1.4"/>';
+  for(let h=0;h<2;h++){
+    let path="",pts=pair[h].z.trace;
+    for(let k=0;k<pts.length;k++){
+     const v=pts[k];if(hiding&&v.stage===5)break;
+     if(k%3!==0&&pts[k-1]?.stage===v.stage&&pts[k+1]?.stage===v.stage)continue;
+     path+=(path?"L":"M")+fixed(X(v.t))+" "+fixed(Y(v[id]));
+    }
+    svg+='<path d="'+path+'" fill="none" stroke="'+colors[h]+'" stroke-width="'+(h?2.2:3.2)+'" '+(h?'stroke-dasharray="7 5"':'')+'/>';
+  }
+  if(hiding)svg+='<text x="'+(X(cut)+14)+'" y="'+(base-22)+'" fill="#405f68">Сделай прогноз</text>';
+  if(j===group.length-1){
+   for(let k=0;k<end-.18;k+=.4)svg+='<text x="'+X(k)+'" y="'+(base+25)+'" text-anchor="middle">'+fmt(k,1)+'</text>';
+   svg+='<text x="'+right+'" y="'+(base+25)+'" text-anchor="end">'+fmt(end)+' с</text>';
+  }
+ }
+ return svg+'<text x="52" y="'+(height-9)+'" fill="'+colors[0]+'">━━ '+pair[0].title+'</text><text x="460" y="'+(height-9)+'" fill="'+colors[1]+'">┄┄ '+pair[1].title+'</text></svg>';
+}
+function paint(){
+ const gap=get("gap")/1000,end=get("deadline")/1000,mode=el("mode").value,compare=mode==="inertia",width=get("duration");
+ const shift=mode==="joined"?get("shift")*gap/10:0;el("timing").style.display=mode==="joined"?"block":"none";
+ el("go").textContent=fmt(gap)+" с";el("eo").textContent=fmt(end,1)+" с";
+ el("other").hidden=!compare;el("other").style.display=compare?"block":"none";
+ el("lowName").textContent=compare?"Инерция Б в первом опыте, с":"Инерция Б, с";
+ const names=compare?["H = "+fmt(get("low"))+" с","H = "+fmt(get("high"))+" с"]:[mode==="joined"?"Длинный с "+fmt(shift,3)+" с":"Один короткий","Два коротких"];
+ el("legend1").textContent="━━ "+names[0];el("legend2").textContent="┄┄ "+names[1];
+ pair=[0,1].map(j=>{
+ const p={...defaults,gap,end,width,depth:get("depth"),x:get("network"),hb:compare&&j===1?get("high"):get("low"),omitSecond:j===0&&mode==="one",offset:j===0?shift:0,merge:j===0&&mode==="joined"};
+ return {title:names[j],p,z:simulate(p,.001,true)}});
+ const a=pair[0].z,b=pair[1].z;
+ if(Math.abs(a.tr-b.tr)>1e-9||Math.abs(a.tr-2*width-gap-.08)>1e-9)throw Error("Нарушено время подключения");
+ el("how").textContent=compare?"Два одинаковых провала в обоих опытах. Изменяется только инерция Б. Чем больше H, тем медленнее меняется скорость при одном и том же моменте.":mode==="one"?"При сравнении с одним коротким провалом общая длительность пониженного напряжения удваивается.":"В обоих опытах источник снижен на "+fmt(width*2)+" с суммарно. В первом опыте длинный провал начинается через "+fmt(shift,3)+" с после отключения Б. Во втором первый провал начинается сразу. Время отключения задано извне.";
+ el("meter").innerHTML="<b>До подключения Б</b> &nbsp; Выбег "+fmt(a.tr)+" с. "+(compare?"В обоих опытах U = "+fmt(a.v,6)+" о.е., I = "+fmt(a.i,6)+" о.е."+(get("low")===get("high")?" Обе инерции одинаковы.":""):"Напряжение на шинах в первом опыте "+fmt(a.v,4)+" о.е., во втором "+fmt(b.v,4)+" о.е."+(blind?"":" Скорость Б в обоих опытах "+pct(a.br)+"."));
+ el("cards").style.display=blind?"none":"";
+ el("cards").innerHTML=blind?"":pair.map(({p,z,title},j)=>'<div class="box"><strong>'+title+' · через '+fmt(p.end,1)+' с</strong><div class="large">А '+pct(z.a)+' &nbsp; Б '+pct(z.b)+'</div><span>До подключения Б &nbsp; А '+pct(z.ar)+' &nbsp; Б '+pct(z.br)+'</span><span class="status '+(z.ok?'ok':'fail')+'">'+(z.ok?'Обе скорости ≥ 94%':'Хотя бы одна скорость ниже 94%')+'</span></div>').join("");
+ picture=chart(pair,blind);el("plot").innerHTML=picture;
+ el("caption").textContent=blind?"В каком опыте оба привода достигнут 94% к моменту проверки?":"Время по горизонтали — секунды от отключения Б. Горизонтальный пунктир — 94%. "+(a.ok!==b.ok?"Критерий выполняется только в "+(a.ok?"первом":"втором")+" опыте.":"Одинаковый исход по принятому критерию.");
+ el("numbers").innerHTML=blind?"":'<table><thead><tr><th>Опыт</th><th>U после включения</th><th>Ток после включения</th><th>Б до</th><th>А в конце</th><th>Б в конце</th></tr></thead><tbody>'+pair.map(({z},j)=>'<tr><td>'+(j+1)+'</td><td>'+fmt(z.rv,4)+'</td><td>'+fmt(z.ri,4)+'</td><td>'+pct(z.br)+'</td><td>'+pct(z.a)+'</td><td>'+pct(z.b)+'</td></tr>').join("")+'</tbody></table>';
+ el("blind").textContent=blind?"Открыть исходы":"Скрыть исходы";
+ el("csvpair").disabled=blind;
+}
+function preset(mode,gap,hb,x,width,depth){
+  el("shift").value=0;el("mode").value=mode;el("gap").value=gap;el("deadline").value=1000;el("low").value=hb.toFixed(2);el("high").value="0.32";el("duration").value=width.toFixed(2);el("network").value=x.toFixed(3);el("depth").value=depth.toFixed(1);blind=false;paint()
+ }
+ for(const id of ["gap","deadline","low","high","network","depth","duration","mode","shift"])el(id).oninput=paint;
+ el("short").onclick=()=>preset("joined",400,.24,.074,.22,.3);
+ el("long").onclick=()=>preset("joined",1040,.24,.074,.22,.3);
+ el("extra").onclick=()=>preset("one",40,.32,.078,.18,.4);
+ el("hiddenMotor").onclick=()=>preset("inertia",960,.16,.078,.18,.4);
+ el("blind").onclick=()=>{blind=!blind;paint()};
+el("gaps").innerHTML=[.04,.4,.96].map(gap=>{
+ const z=simulate({...defaults,gap},.001);return '<tr><td>'+fmt(gap)+' с</td><td>'+fmt(z.v,4)+'</td>'+[z.ar,z.br,z.a,z.b].map(w=>'<td>'+pct(w)+'</td>').join("")+'<td class="'+(z.ok?"ok":"fail")+'">'+(z.ok?"Да":"Нет")+'</td></tr>';
+}).join("");
+function save(data,name,mime){
+ const url=URL.createObjectURL(new Blob([data],{type:mime+";charset=utf-8"})),link=document.createElement("a");
+ link.href=url;link.download=name;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),6000);
+}
+el("csvpair").onclick=()=>{
+ let rows=["case,mode,first_sag_start_s,X_pu,d_s,E_dip,H_B_s,gap_s,deadline_s,time_s,stage,E_pu,B_connected,U_pu,I_pu,wA_pu,wB_pu"];
+ pair.forEach(({p,z},i)=>{for(const t of z.trace)rows.push([i+1,p.omitSecond?'one':p.merge?'joined':'two',p.offset||0,p.x,p.width,p.depth,p.hb,p.gap,p.end,t.t.toFixed(6),t.stage,t.E,+t.on,t.v,t.i,t.a,t.b].join(","))});
+ save(rows.join("\r\n"),"motor_pair.csv","text/csv");
+};
+el("svgfile").onclick=()=>save(picture,"motor_comparison.svg","image/svg+xml");
+el("print").onclick=()=>window.print();
+el("source").onclick=()=>save(el("engine").textContent+"\n"+el("check").textContent,"study.js","text/javascript");
+el("export").onclick=()=>save(batch,last,"text/csv");
+for(const id of ["horizon","delta"])el(id).onchange=()=>{el("export").disabled=true;el("stat").textContent="Параметры изменены. Запустите пересчёт.";el("out").innerHTML="";el("instrument").textContent="";el("prog").value=0};
+el("rerun").onclick=async()=>{
+ const end=get("horizon"),dt=get("delta")/1000;
+ el("export").disabled=true;el("out").innerHTML="";el("instrument").textContent="";
+ for(const id of ["rerun","delta","horizon"])el(id).disabled=true;
+ const pause=async function(j){el("prog").value=j;el("stat").textContent="Подготовлено блоков "+j+" из 10. Выполняется расчёт…";await new Promise(r=>setTimeout(r,30))};
+ try{
+ const parts=[];
+ for(const x of gridX){await pause(parts.length);parts.push(pairedSubset(x,dt,end));}
+ const all=collect(parts),c=summarize(all);
+ const more=[];
+ for(let i=0;i<5;i++){
+  await pause(5+i);
+  for(let k=i*1350;k<(i+1)*1350;k++){
+   const [x,width,depth,gap,hb]=all.csv[k],z=simulate({...defaults,x,width,depth,gap,hb,end,merge:true},dt);
+   more.push(z);
+  }
+ }
+ const m=summarize({one:more,two:all.two});
+ el("stat").textContent="20 250 опытов · Через "+fmt(end,1)+" с · Шаг "+fmt(dt*1000,1)+" мс. Два провала — "+c.success[1]+", один длинный — "+m.success[0]+", один короткий — "+c.success[0]+" успешных исходов по критерию из 6 750 в каждом режиме.";
+ el("out").innerHTML='<table><thead><tr><th>Сравнение с двумя провалами</th><th>Оба да</th><th>Только два</th><th>Только один</th><th>Оба нет</th></tr></thead><tbody>'+[["Один короткий",c],["Один длинный",m]].map(([s,o])=>'<tr><td>'+s+'</td>'+[3,1,2,0].map(i=>'<td>'+o.tab[i]+'</td>').join("")+'</tr>').join("")+'</tbody></table>';
+ el("instrument").textContent="Два провала. Групп с разными исходами — "+c.amb[1]+". Минимум ошибок — "+c.err[1]+". При ±2 п.п. остаётся "+c.sensors[0]+" неоднозначных групп, при ±3 п.п. — "+c.sensors[1]+".";
+ batch=[[...schema,"A_pre_joined","U_pre_joined","I_pre_joined","A_end_joined","B_end_joined","pass_joined"].join(","),...all.csv.map((r,i)=>{const z=more[i];return [...r,z.ar,z.v,z.i,z.a,z.b,+z.ok].map(v=>Number(v.toPrecision(13))).join(",")})].join("\r\n");
+ last="motor_triples_"+end+"s_"+(dt*1000)+"ms.csv";el("export").disabled=false;el("prog").value=10;
+ }catch(err){el("stat").textContent="Ошибка расчёта. "+err.message;throw err}
+ finally{for(const id of ["rerun","delta","horizon"])el(id).disabled=false}
+};
+function loadExample() {
+  const key = typeof window === 'undefined' ? '' : window.location.hash;
+  const cases = new Map([['#long','long'], ['#inertia','hiddenMotor'], ['#extra','extra'], ['#short','short']]);
+  el(cases.get(key) || 'short').onclick();
+}
+if (typeof window !== 'undefined') window.addEventListener('hashchange', loadExample);
+loadExample();
+</script></body></html>

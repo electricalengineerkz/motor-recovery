@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.env
+/reproduction/run*/
+/reproduction/fine_check/
+/appendix/shift
+/appendix/shift.exe
+/appendix/trial*.csv
