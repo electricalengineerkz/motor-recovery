@@ -65,4 +65,4 @@ python check.py trial.csv trial_fine.csv baseline.csv
 - The midpoints, load15 and stiff tables change the sampling grid, the load exponent and the supply impedance, respectively. These tests cover only three single-sag positions.
 - The 81,000 outcomes in the C++ check include 27,000 already represented in the four-profile study. The checks overlap. Do not sum them as independent trials.
 
-AI generated the code, calculations and draft. AI also helped edit the text. All data are synthetic. No plant measurements, equipment tests or external peer review were used. The results cannot establish safe restart conditions.
+All data are synthetic. No plant measurements, equipment tests or external peer review were used. The results cannot establish safe restart conditions.

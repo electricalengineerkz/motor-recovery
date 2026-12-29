@@ -2,6 +2,8 @@
 
 **[Run the simulator](https://electricalengineerkz.github.io/motor-recovery/)** · [Русская версия](README.ru.md) · [Reproduce the study](REPRODUCE.md)
 
+[Research paper (Russian)](docs/Motor_Recovery_Study_RU.docx) · [Technical appendices (Russian)](docs/Motor_Recovery_Appendices_RU.docx)
+
 Can a single long voltage sag replace two shorter ones? Compare the two cases below. They have the same total sag duration, but changing the gap reverses which profile meets the speed criterion.
 
 | Gap between sags | Two short sags | One early long sag | Motor B reconnects |
@@ -48,4 +50,4 @@ The first command should print `PASS`. Compare the second output with [report.js
 
 This educational model uses synthetic data. The speed threshold is a rule for comparing cases. It cannot establish a safe restart setting. The model omits switching transients, residual flux, heating and protection logic. No plant measurements or laboratory validation were used.
 
-AI generated the code, calculations and initial text and assisted with editing and translation. The numerical checks compare implementations of the same model. The study has not undergone external peer review.
+The numerical checks compare implementations of the same model. The study has not undergone external peer review.
