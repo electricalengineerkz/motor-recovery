@@ -1,0 +1,39 @@
+{
+  "pre_B_error": 6.031362083658287e-07,
+  "regimes": {
+    "one": {
+      "passed": 4041,
+      "max_omega_error": 1.941226062229795e-06,
+      "changed": 0,
+      "max_pre_A_error": 2.541684031021063e-07
+    },
+    "two": {
+      "passed": 3443,
+      "max_omega_error": 1.2939357847741029e-05,
+      "changed": 0,
+      "max_pre_A_error": 1.0453561000156597e-06
+    },
+    "joined": {
+      "passed": 3123,
+      "max_omega_error": 1.6912379182332238e-05,
+      "changed": 0,
+      "max_pre_A_error": 2.3785990846958427e-06
+    }
+  },
+  "original": {
+    "n": 6750,
+    "passed": 3443,
+    "mixed": 840,
+    "min_separation": 0.04312435855156482,
+    "amb_at_002": 0,
+    "amb_at_003": 227
+  },
+  "refined": {
+    "n": 12150,
+    "passed": 6047,
+    "mixed": 840,
+    "min_separation": 0.020890043736144448,
+    "amb_at_002": 724,
+    "amb_at_003": 840
+  }
+}
