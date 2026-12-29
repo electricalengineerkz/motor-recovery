@@ -1,0 +1,71 @@
+Equal dose {
+  n: 6750,
+  cut: 0.94,
+  success: [ 3123, 3443 ],
+  tab: [ 3163, 464, 144, 2979 ],
+  amb: [ 781, 840 ],
+  err: [ 1219, 1277 ],
+  mixed: [ 474, 95, 36, 745 ],
+  invariant: 0,
+  sensors: [ 0, 227 ],
+  sep: 0.04312432913791553,
+  minDiff: 0.000015803327829799763,
+  meanLossA: -0.08459330129169366,
+  meanLossB: -0.019386406187815772,
+  lowestA: 0,
+  nworse: 1701
+}
+main {"n":6750,"cut":0.94,"success":[4041,3443],"tab":[2709,0,598,3443],"amb":[873,840],"err":[1359,1277],"mixed":[434,43,76,797],"invariant":0,"sensors":[0,227],"sep":0.04312432913791553,"minDiff":0.000015803327829799763,"meanLossA":0.022830019815242387,"meanLossB":0.025547929433751063,"lowestA":0.15928432208243903,"nworse":0}
+0.8 [ 4266, 0, 553, 1931 ] [ 837, 741 ] [ 1062, 919 ] [ 2484, 1931 ]
+1.2 [ 1500, 0, 558, 4692 ] [ 621, 651 ] [ 1041, 1064 ] [ 5250, 4692 ]
+1.6 [ 252, 0, 455, 6043 ] [ 165, 202 ] [ 252, 322 ] [ 6498, 6043 ]
+steps 0.002 0.00003947774404344795 0
+steps 0.0005 0.00000972497968243502 0
+RK4 0.0000034998602244096233
+Verified. Results in ../../tmp/final
+{'0.9': {'table': [2836, 499, 155, 3260], 'both_directions': 56}, '0.92': {'table': [2991, 481, 155, 3123], 'both_directions': 56}, '0.94': {'table': [3163, 464, 144, 2979], 'both_directions': 55}, '0.96': {'table': [3398, 433, 167, 2752], 'both_directions': 58}}
+{
+  "pre_B_error": 6.031362083658287e-07,
+  "regimes": {
+    "one": {
+      "passed": 4041,
+      "max_omega_error": 1.941226062229795e-06,
+      "changed": 0,
+      "max_pre_A_error": 2.541684031021063e-07
+    },
+    "two": {
+      "passed": 3443,
+      "max_omega_error": 1.2939357847741029e-05,
+      "changed": 0,
+      "max_pre_A_error": 1.0453561000156597e-06
+    },
+    "joined": {
+      "passed": 3123,
+      "max_omega_error": 1.6912379182332238e-05,
+      "changed": 0,
+      "max_pre_A_error": 2.3785990846958427e-06
+    }
+  },
+  "original": {
+    "n": 6750,
+    "passed": 3443,
+    "mixed": 840,
+    "min_separation": 0.04312435855156482,
+    "amb_at_002": 0,
+    "amb_at_003": 227
+  },
+  "refined": {
+    "n": 12150,
+    "passed": 6047,
+    "mixed": 840,
+    "min_separation": 0.020890043736144448,
+    "amb_at_002": 724,
+    "amb_at_003": 840
+  }
+}
+one pass 4041 mixed 873 min errors 1359
+joined pass 3123 mixed 781 min errors 1219
+two pass 3443 mixed 840 min errors 1277
+Counterexample 0.16 0.8713761441055 2.119585766135 0.2107078557751 0.9752010730975 0.9735442151725
+Counterexample 0.32 0.8713761441055 2.119585766135 0.3464360350052 0.9474315790143 0.7814968304416
+PASS: paired counts, control timing, observation groups, counterexample, time and sensor tables.

@@ -1,0 +1,4 @@
+{"name":"baseline","step":1,"labels":27000,"flags":0,"max":0.000016912170468508236,"unique":464,"sens":2109,"reverse":0}
+{"name":"midpoints","step":1,"labels":7424,"flags":0,"max":0.0000051866407417833216,"unique":134,"sens":765,"reverse":0}
+{"name":"load15","step":1,"labels":27000,"flags":0,"max":0.00001606112042684682,"unique":130,"sens":556,"reverse":0}
+{"name":"stiff","step":1,"labels":27000,"flags":0,"max":0.0000017259925098045414,"unique":0,"sens":0,"reverse":0}
