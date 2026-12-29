@@ -1,0 +1,28 @@
+{
+  "rows": 6750,
+  "profiles": 12,
+  "pass_long": [
+    3123,
+    3078,
+    2999,
+    2903,
+    2795,
+    2649,
+    2463,
+    2247,
+    1941,
+    1523,
+    1014
+  ],
+  "pass_D": 3443,
+  "varying": 2109,
+  "recovered_on_later_shift": 0,
+  "only_D": 464,
+  "only_D_robust": 408,
+  "min_margin": 1.6035638959910337e-05,
+  "min_errors": 1277,
+  "step_diff": 0,
+  "step_max_abs": 7.937299706384238e-10,
+  "reference_differences": 0,
+  "reference_max_abs": 8.421411346049013e-10
+}
